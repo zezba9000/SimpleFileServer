@@ -5,7 +5,8 @@
         xmlns:local="using:SimpleFileServer"
         mc:Ignorable="d" d:DesignWidth="740" d:DesignHeight="620"
         x:Class="SimpleFileServer.MainWindow"
-        Title="Simple File Server" Width="740" Height="620" MinWidth="610" MinHeight="550"
+        Title="Simple File Server" Icon="/Assets/SimpleFileServer.ico"
+        Width="740" Height="620" MinWidth="610" MinHeight="550"
         WindowStartupLocation="CenterScreen" RequestedThemeVariant="Light"
         Background="#F5F7FB" Foreground="#17233A" FontFamily="avares://Avalonia.Fonts.Inter/Assets#Inter">
     <Window.Styles>
@@ -42,11 +43,8 @@
 
     <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="26,24,26,26">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="0,0,0,22">
-            <Border Width="42" Height="42" Background="#315BD9" CornerRadius="11">
-                <Path Stroke="White" StrokeThickness="1.8"
-                      HorizontalAlignment="Center" VerticalAlignment="Center"
-                      Data="M1 1H22V8H1Z M1 13H22V20H1Z M5 4.5H8 M5 16.5H8"/>
-            </Border>
+            <Image Source="/Assets/SimpleFileServer.png" Width="42" Height="42"
+                   RenderOptions.BitmapInterpolationMode="HighQuality"/>
             <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="23" FontWeight="SemiBold"
                        Text="Simple File Server"/>
             <Border Grid.Column="2" Name="StatusBadge" CornerRadius="16" Padding="12,6" VerticalAlignment="Center">

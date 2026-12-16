@@ -33,6 +33,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Title += $" v{typeof(MainWindow).Assembly.GetName().Version!.ToString(3)}";
         Folders.ItemsSource = _roots;
         Addresses.Items.Add(new ListenAddress("All network interfaces", null));
         Addresses.Items.Add(new ListenAddress("This computer only", IPAddress.Loopback));
