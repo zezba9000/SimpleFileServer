@@ -6,6 +6,22 @@ A read-only HTTP file server with an Avalonia desktop window. Run it with the .N
 dotnet run --project SimpleFileServer
 ```
 
+## Release builds
+
+Run the script for your target platform from the repository root:
+
+- Windows: `.\build-windows.bat`
+- macOS: `sh build-macos.sh`
+- Linux: `sh build-linux.sh`
+
+Each script publishes self-contained **Release** builds for both x64 and ARM64
+under `publish/<runtime>/`. Windows produces `SimpleFileServer.exe`, macOS produces
+`Simple File Server.app`, and Linux produces `SimpleFileServer`. The macOS bundle
+is not Developer ID signed or notarized. When copying a build from Windows to
+macOS or Linux, restore the executable bit with `chmod +x` if needed.
+
+## Sharing folders
+
 Choose **Add folders**, select one or more directories, then choose **Start server**.
 Open the displayed URL in a browser to see all shared roots. Folders with the same
 name get distinct labels, such as `Docs` and `Docs (2)`. Stop the server to change
