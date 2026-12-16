@@ -22,6 +22,7 @@ internal sealed class FileServer : IAsyncDisposable
     private readonly bool _allInterfaces;
 
     public string Url => _app.Urls.Single() + "/";
+    public RouterPort? Forwarding { get; set; }
 
     private FileServer(SharedRoot[] roots, IPAddress? address, int port)
     {
@@ -64,7 +65,11 @@ internal sealed class FileServer : IAsyncDisposable
     {
         try
         {
-            await _app.StopAsync(TimeSpan.FromSeconds(2));
+            var stop = _app.StopAsync(TimeSpan.FromSeconds(2));
+            if (Forwarding is { } router)
+                await Task.WhenAll(stop, router.DisposeAsync().AsTask());
+            else
+                await stop;
         }
         finally
         {
@@ -90,6 +95,7 @@ internal sealed class FileServer : IAsyncDisposable
         // Wildcard listeners may be reached through hostnames or port forwarding.
         var local = context.Connection.LocalIpAddress;
         if (!_allInterfaces && request.Host.Host != local?.ToString() &&
+            request.Host.Host != Forwarding?.ExternalAddress.ToString() &&
             !(request.Host.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase) && local is not null && IPAddress.IsLoopback(local)))
         {
             response.StatusCode = StatusCodes.Status400BadRequest;

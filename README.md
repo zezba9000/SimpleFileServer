@@ -22,6 +22,21 @@ There is no authentication or encryption. Choose
 folders carefully: hidden files are included. Symbolic links, junctions, and other
 reparse points are skipped.
 
+## Optional router forwarding
+
+Check **Forward port on router (UPnP / NAT-PMP)** before starting to request a
+TCP port mapping. This is off by default and unavailable for **This computer only**.
+The checkbox is locked while the server runs. Stop the server to change it.
+
+If the router accepts the request, **Router address** shows its reported external
+address and assigned port, which can differ from the local port. This can make
+the shares publicly accessible. It does not change firewall rules or guarantee
+internet access through a second router or carrier-grade NAT. If forwarding fails,
+the HTTP server keeps running and the window shows the error.
+
+The app renews timed leases and requests removal when stopped or closed. Some
+routers only support permanent mappings; check the router after an unexpected exit.
+
 ## HTTP and agent access
 
 Start at `/?format=json`. Each listing has a `path` and an `entries` array. Each

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
@@ -25,6 +26,7 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<SharedRoot> _roots = [];
     private readonly IPAddress? _preferredAddress;
     private FileServer? _server;
+    private CancellationTokenSource? _discovery;
     private bool _busy;
     private bool _closing;
 
@@ -56,6 +58,7 @@ public partial class MainWindow : Window
             ShowError(ex.Message);
         }
         Addresses.SelectionChanged += (_, _) => UpdateControls();
+        ForwardPort.IsCheckedChanged += (_, _) => UpdateAccessNote();
         UpdateControls();
     }
 
@@ -67,18 +70,40 @@ public partial class MainWindow : Window
         EmptyState.IsVisible = _roots.Count == 0;
         ToggleServer.IsEnabled = !_busy && _roots.Count > 0;
         ToggleServer.Content = running ? "Stop server" : "Start server";
-        StatusText.Text = running ? "Running" : "Stopped";
+        StatusText.Text = _busy ? (running ? "Stopping…" : "Starting…") : (running ? "Running" : "Stopped");
         StatusBadge.Background = Brush.Parse(running ? "#DDF6EA" : "#E6EAF1");
         StatusDot.Fill = Brush.Parse(running ? "#149463" : "#76859B");
         StatusText.Foreground = Brush.Parse(running ? "#126743" : "#4E607A");
         ServerLinks.IsVisible = running && !_busy;
         var address = (Addresses.SelectedItem as ListenAddress)?.Address;
+        ForwardPort.IsEnabled = editable && !IPAddress.Loopback.Equals(address);
+        if (IPAddress.Loopback.Equals(address))
+            ForwardPort.IsChecked = false;
         var shareAddress = address ?? _preferredAddress ?? IPAddress.Loopback;
         ServerUrl.Text = _server is null ? null : new UriBuilder(_server.Url) { Host = shareAddress.ToString() }.Uri.AbsoluteUri;
         CopyUrl.Content = "Copy URL";
-        AccessNote.Text = IPAddress.Loopback.Equals(address)
+        UpdateAccessNote();
+        UpdateRouterStatus();
+    }
+
+    private void UpdateAccessNote()
+    {
+        var address = (Addresses.SelectedItem as ListenAddress)?.Address;
+        AccessNote.Text = ForwardPort.IsChecked == true
+            ? "Forwarding can expose all shared files to the internet without a password or encryption."
+            : IPAddress.Loopback.Equals(address)
             ? "Only apps on this computer can browse and download the shared files."
             : "Anyone who can reach the server can download your files. No password or encryption.";
+    }
+
+    private void UpdateRouterStatus()
+    {
+        var router = _server?.Forwarding;
+        RouterStatus.IsVisible = router != null;
+        if (router != null)
+            RouterStatus.Text = router.RenewalError is { } error
+                ? $"Could not renew router forwarding: {error}"
+                : $"Router address: {router.Url}";
     }
 
     private void ShowError(string? message)
@@ -139,12 +164,16 @@ public partial class MainWindow : Window
             if (_server is { } server)
             {
                 _server = null;
+                if (server.Forwarding != null)
+                    server.Forwarding.Changed -= UpdateRouterStatus;
                 await server.DisposeAsync();
             }
             else if (int.TryParse(Port.Text, out var port) && port is >= 1 and <= 65535 &&
                      Addresses.SelectedItem is ListenAddress endpoint)
             {
                 _server = await FileServer.StartAsync(_roots, endpoint.Address, port);
+                if (!_closing && ForwardPort.IsChecked == true)
+                    await ForwardPortAsync(_server, endpoint.Address, port);
             }
             else
             {
@@ -161,6 +190,29 @@ public partial class MainWindow : Window
             UpdateControls();
             if (_closing)
                 Dispatcher.UIThread.Post(Close);
+        }
+    }
+
+    private async Task ForwardPortAsync(FileServer server, IPAddress? address, int port)
+    {
+        StatusText.Text = "Forwarding…";
+        using var discovery = new CancellationTokenSource();
+        _discovery = discovery;
+        try
+        {
+            server.Forwarding = await RouterPort.OpenAsync(address, port, discovery.Token);
+            server.Forwarding.Changed += UpdateRouterStatus;
+        }
+        catch (Exception ex) when (!_closing)
+        {
+            var reason = ex is Open.Nat.NatDeviceNotFoundException
+                ? "No compatible UPnP or NAT-PMP router found."
+                : ex.Message;
+            ShowError($"Server running, but port forwarding failed. {reason}");
+        }
+        finally
+        {
+            _discovery = null;
         }
     }
 
@@ -198,6 +250,7 @@ public partial class MainWindow : Window
         e.Cancel = true;
         _closing = true;
         IsEnabled = false;
+        _discovery?.Cancel();
         if (!_busy)
             await ToggleServerAsync();
     }
