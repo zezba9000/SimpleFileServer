@@ -56,6 +56,6 @@ internal sealed record SharedRoot(string Name, string FullPath)
             .Where(item => !item.Attributes.HasFlag(FileAttributes.ReparsePoint) && IsShareableName(item.Name));
     }
 
-    private static bool IsShareableName(string name) =>
+    internal static bool IsShareableName(string name) =>
         name is not ("" or "." or "..") && name.IndexOfAny(['/', '\\', ':']) < 0 && !name.Any(char.IsControl);
 }

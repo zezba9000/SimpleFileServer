@@ -9,7 +9,12 @@ dotnet run --project SimpleFileServer
 Choose **Add folders**, select one or more directories, then choose **Start server**.
 Open the displayed URL in a browser to see all shared roots. Folders with the same
 name get distinct labels, such as `Docs` and `Docs (2)`. Stop the server to change
-the selection, address, or port. Closing the window stops sharing and clears the selection.
+the selection, address, or port.
+
+The app saves folder paths and labels when you add or remove folders. On Windows
+they're stored in `%LOCALAPPDATA%\SimpleFileServer\shares.json`. Reopening the app
+restores the list without starting the server or enabling router forwarding.
+If a saved folder is offline, reconnect it or remove it before starting.
 
 By default the server listens on **all network interfaces** on port `8080`
 (IPv4 and IPv6 where available). The displayed URL uses one local IPv4 address,

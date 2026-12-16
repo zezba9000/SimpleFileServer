@@ -58,6 +58,18 @@ public partial class MainWindow : Window
         {
             ShowError(ex.Message);
         }
+        if (!Design.IsDesignMode)
+        {
+            try
+            {
+                foreach (var root in SharedFolderStore.CurrentUser.Load())
+                    _roots.Add(root);
+            }
+            catch (Exception ex)
+            {
+                ShowError($"Could not restore shared folders: {ex.Message}");
+            }
+        }
         Addresses.SelectionChanged += (_, _) => UpdateControls();
         ForwardPort.IsCheckedChanged += (_, _) => UpdateAccessNote();
         UpdateControls();
@@ -113,9 +125,22 @@ public partial class MainWindow : Window
         ErrorMessage.IsVisible = message != null;
     }
 
+    private void SaveFolders()
+    {
+        try
+        {
+            SharedFolderStore.CurrentUser.Save(_roots);
+        }
+        catch (Exception ex)
+        {
+            ShowError($"Could not save shared folders: {ex.Message}");
+        }
+    }
+
     private async void AddFoldersClicked(object? sender, RoutedEventArgs e)
     {
         ShowError(null);
+        int previousCount = _roots.Count;
         try
         {
             var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
@@ -142,14 +167,16 @@ public partial class MainWindow : Window
         {
             ShowError(ex.Message);
         }
+        if (_roots.Count != previousCount)
+            SaveFolders();
         UpdateControls();
     }
 
     private void RemoveClicked(object? sender, RoutedEventArgs e)
     {
-        if (sender is Button { DataContext: SharedRoot root })
-            _roots.Remove(root);
         ShowError(null);
+        if (sender is Button { DataContext: SharedRoot root } && _roots.Remove(root))
+            SaveFolders();
         UpdateControls();
     }
 
