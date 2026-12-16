@@ -1,0 +1,126 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="using:SimpleFileServer"
+        mc:Ignorable="d" d:DesignWidth="740" d:DesignHeight="570"
+        x:Class="SimpleFileServer.MainWindow"
+        Title="Simple File Server" Width="740" Height="570" MinWidth="610" MinHeight="500"
+        WindowStartupLocation="CenterScreen" RequestedThemeVariant="Light"
+        Background="#F5F7FB" Foreground="#17233A" FontFamily="avares://Avalonia.Fonts.Inter/Assets#Inter">
+    <Window.Styles>
+        <Style Selector="Border.panel">
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#DCE2ED"/>
+            <Setter Property="Background" Value="White"/>
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="7"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#2853CB"/>
+            <Setter Property="BorderBrush" Value="#D5DDEA"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#315BD9"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#254BBC"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="TextBlock.note">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#596B86"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="26,24,26,26">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="0,0,0,22">
+            <Border Width="42" Height="42" Background="#315BD9" CornerRadius="11">
+                <Path Stroke="White" StrokeThickness="1.8"
+                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                      Data="M1 1H22V8H1Z M1 13H22V20H1Z M5 4.5H8 M5 16.5H8"/>
+            </Border>
+            <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="23" FontWeight="SemiBold"
+                       Text="Simple File Server"/>
+            <Border Grid.Column="2" Name="StatusBadge" CornerRadius="16" Padding="12,6" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                    <Ellipse Width="8" Height="8" Name="StatusDot"/>
+                    <TextBlock Name="StatusText" FontSize="13" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="1" Classes="panel" Padding="20,17">
+            <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,86,139" ColumnSpacing="14">
+                <StackPanel Spacing="7">
+                    <TextBlock Text="Listen on" FontWeight="Medium"/>
+                    <ComboBox Name="Addresses" AutomationProperties.Name="Listen on"
+                              HorizontalAlignment="Stretch" Height="38" CornerRadius="6"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="7">
+                    <TextBlock Text="Port" FontWeight="Medium"/>
+                    <TextBox Name="Port" AutomationProperties.Name="Port" Text="8080" MaxLength="5" Height="38" CornerRadius="6"
+                             VerticalContentAlignment="Center"/>
+                </StackPanel>
+                <Button Grid.Column="2" Name="ToggleServer" Classes="primary" HorizontalAlignment="Stretch"
+                        VerticalAlignment="Bottom" Height="38" Click="ToggleServerClicked"/>
+                <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Name="AccessNote" Classes="note" Margin="0,12,0,0"/>
+                <Grid Grid.Row="2" Grid.ColumnSpan="3" Name="ServerLinks" ColumnDefinitions="*,Auto,Auto"
+                      ColumnSpacing="8" Margin="0,15,0,0" IsVisible="False">
+                    <SelectableTextBlock Name="ServerUrl" VerticalAlignment="Center" FontWeight="Medium"/>
+                    <Button Grid.Column="1" Name="CopyUrl" Click="CopyUrlClicked" Content="Copy URL"/>
+                    <Button Grid.Column="2" Click="OpenUrlClicked" Content="Open in browser"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,24,0,12">
+            <TextBlock Text="Shared folders" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <Button Grid.Column="1" Name="AddFolders" AutomationProperties.Name="Add folders" Click="AddFoldersClicked">
+                <StackPanel Orientation="Horizontal" Spacing="9">
+                    <Path Stroke="#2853CB" StrokeThickness="1.7" Data="M0 6H12 M6 0V12" VerticalAlignment="Center"/>
+                    <TextBlock Text="Add folders"/>
+                </StackPanel>
+            </Button>
+        </Grid>
+        <Border Grid.Row="3" Classes="panel" ClipToBounds="True">
+            <Grid>
+                <StackPanel Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                    <Path Data="M1 4Q1 1 4 1H15L20 6H35Q38 6 38 9V26Q38 29 35 29H4Q1 29 1 26Z"
+                          Stroke="#5274CE" Fill="#DBE6FF" StrokeThickness="2" HorizontalAlignment="Center"
+                          Margin="0,0,0,6"/>
+                    <TextBlock Text="No folders selected" FontWeight="SemiBold" FontSize="16" HorizontalAlignment="Center"/>
+                    <TextBlock Classes="note" Text="Add one or more folders to start sharing."/>
+                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl Name="Folders" Margin="16,4">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="local:SharedRoot">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Margin="4,12">
+                                    <Path Data="M1 3Q1 1 3 1H10L13 4H21Q23 4 23 6V16Q23 18 21 18H3Q1 18 1 16Z"
+                                          Stroke="#5274CE" Fill="#DBE6FF" StrokeThickness="1.6" VerticalAlignment="Center"/>
+                                    <StackPanel Grid.Column="1" Spacing="4">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding FullPath}" ToolTip.Tip="{Binding FullPath}"
+                                                   Foreground="#596B86" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Click="RemoveClicked" Content="Remove" VerticalAlignment="Center"
+                                            BorderThickness="0" Foreground="#596B86" FontSize="13"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+        <TextBlock Grid.Row="4" Name="ErrorMessage" IsVisible="False" TextWrapping="Wrap" Margin="0,12,0,0"
+                   Foreground="#B32736"/>
+    </Grid>
+</Window>

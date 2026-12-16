@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SimpleFileServer/SimpleFileServer.csproj" />
+  <Project Path="SimpleFileServer.Tests/SimpleFileServer.Tests.csproj" />
+</Solution>

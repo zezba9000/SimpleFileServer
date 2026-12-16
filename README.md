@@ -1,0 +1,49 @@
+# Simple File Server
+
+A read-only HTTP file server with an Avalonia desktop window. Run it with the .NET 10 SDK:
+
+```sh
+dotnet run --project SimpleFileServer
+```
+
+Choose **Add folders**, select one or more directories, then choose **Start server**.
+Open the displayed URL in a browser to see all shared roots. Folders with the same
+name get distinct labels, such as `Docs` and `Docs (2)`. Stop the server to change
+the selection, address, or port. Closing the window stops sharing and clears the selection.
+
+By default the server listens on **all network interfaces** on port `8080`
+(IPv4 and IPv6 where available). The displayed URL uses one local IPv4 address,
+but clients can use any reachable address or hostname for this computer. Firewall
+and router rules still apply. To restrict access, select **This computer only**
+or a specific adapter address before starting.
+
+**Anyone who can reach the server can download the shared contents.**
+There is no authentication or encryption. Choose
+folders carefully: hidden files are included. Symbolic links, junctions, and other
+reparse points are skipped.
+
+## HTTP and agent access
+
+Start at `/?format=json`. Each listing has a `path` and an `entries` array. Each
+entry has `name`, `path`, `isDirectory`, `size` (bytes for files), `modifiedUtc`,
+and links relative to the server origin:
+
+- `url` opens the folder in a browser or downloads the file.
+- `jsonUrl` lists the folder as JSON, or is `null` for files.
+- `downloadUrl` downloads a file or streams a folder as a ZIP.
+
+Follow these links directly, or use `path` on `/` with a slash-separated path
+starting at the root label. Use the exact name and case shown in the listing.
+For example, with a shared folder called `Docs`:
+
+```text
+/?format=json
+/?path=Docs/Meeting%20notes&format=json
+/?path=Docs/Meeting%20notes/report.pdf
+/?path=Docs/Meeting%20notes&download=1
+```
+
+URL-encode special characters in names (`%23` for `#`, `%2B` for `+`, `%26` for `&`).
+Only `GET` and `HEAD` are supported. File downloads support byte ranges.
+
+Run the HTTP integration tests with `dotnet test SimpleFileServer.slnx`.
